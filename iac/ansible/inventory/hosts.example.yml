@@ -1,0 +1,8 @@
+all:
+  hosts:
+    osci-lab-01:
+      ansible_host: 192.168.1.50  # Replace with your Proxmox VM IP
+      ansible_user: osciadmin
+      # Optional: restrict Checkmk agent port 6556 to your monitoring server IP
+      checkmk_allowed_cidr: 192.168.1.0/24
+      osci_repo_dest: /opt/osci-ops-lab

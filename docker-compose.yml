@@ -1,0 +1,72 @@
+name: osci-ops-lab
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: osci-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-osci_demo}
+      POSTGRES_USER: ${POSTGRES_USER:-osci_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo_local_only_change_me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-osci_app} -d $${POSTGRES_DB:-osci_demo}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - osci-internal
+
+  osci-intermediary:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: osci-intermediary
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-osci_app}:${POSTGRES_PASSWORD:-demo_local_only_change_me}@postgres:5432/${POSTGRES_DB:-osci_demo}
+      OSCI_LOG_LEVEL: ${OSCI_LOG_LEVEL:-INFO}
+      OSCI_QUEUE_WARN: ${OSCI_QUEUE_WARN:-5}
+      OSCI_QUEUE_CRIT: ${OSCI_QUEUE_CRIT:-10}
+      OSCI_CERT_WARN_DAYS: ${OSCI_CERT_WARN_DAYS:-30}
+      OSCI_CERT_CRIT_DAYS: ${OSCI_CERT_CRIT_DAYS:-7}
+      OSCI_RUNTIME_DIR: /var/lib/osci/runtime
+      OSCI_SEED_DEMO_MESSAGES: "true"
+    ports:
+      # Bound to loopback by default; reach from Windows via SSH tunnel.
+      # Override OSCI_BIND_HOST=0.0.0.0 only on a trusted LAN if desired.
+      - "${OSCI_BIND_HOST:-127.0.0.1}:${OSCI_PORT:-8080}:8080"
+    volumes:
+      - osci_runtime:/var/lib/osci/runtime
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - osci-internal
+
+volumes:
+  pgdata:
+  osci_runtime:
+
+networks:
+  osci-internal:
+    driver: bridge

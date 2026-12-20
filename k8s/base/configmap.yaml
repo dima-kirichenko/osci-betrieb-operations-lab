@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: osci-config
+  namespace: osci-lab
+data:
+  OSCI_LOG_LEVEL: "INFO"
+  OSCI_QUEUE_WARN: "5"
+  OSCI_QUEUE_CRIT: "10"
+  OSCI_CERT_WARN_DAYS: "30"
+  OSCI_CERT_CRIT_DAYS: "7"
+  OSCI_RUNTIME_DIR: "/var/lib/osci/runtime"
+  OSCI_SEED_DEMO_MESSAGES: "true"
+  POSTGRES_DB: "osci_demo"
+  POSTGRES_USER: "osci_app"

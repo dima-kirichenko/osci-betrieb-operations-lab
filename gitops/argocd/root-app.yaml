@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: osci-ops-lab-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # Replace with your own Git mirror URL before applying to a live Argo CD cluster.
+    repoURL: https://example.invalid/replace-with-your-repo/osci-ops-lab.git
+    targetRevision: main
+    path: gitops/argocd/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

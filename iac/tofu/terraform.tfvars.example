@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (gitignored) or pass via TF_VAR_* env vars.
+# Never commit Proxmox API tokens or real SSH keys if private.
+node_name        = "pve"
+vm_id            = 210
+vm_name          = "osci-lab-01"
+datastore_vm     = "local-lvm"
+datastore_import = "local"
+network_bridge   = "vmbr0"
+cpu_cores        = 4
+memory_mb        = 8192
+disk_gb          = 64
+vm_user          = "osciadmin"
+ipv4_address     = "dhcp"
+# ipv4_address   = "192.168.1.50/24"
+# ipv4_gateway   = "192.168.1.1"
+# ssh_public_key = "ssh-ed25519 AAAA... presenter@windows"

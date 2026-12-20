@@ -1,0 +1,43 @@
+---
+- name: Install baseline operational packages (Debian/Ubuntu)
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    name:
+      - ca-certificates
+      - chrony
+      - curl
+      - git
+      - jq
+      - nftables
+      - openssl
+      - python3
+      - qemu-guest-agent
+      - unattended-upgrades
+    state: present
+
+- name: Ensure chrony NTP and qemu-guest-agent are enabled and running
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - chrony
+    - qemu-guest-agent
+
+- name: Harden SSH daemon (key-only, no root login)
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/99-osci-hardening.conf
+    mode: "0644"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+      X11Forwarding no
+      AllowTcpForwarding local
+  notify: Reload ssh
+
+- name: Verify sshd config before reload
+  ansible.builtin.command: sshd -t
+  changed_when: false

@@ -1,0 +1,15 @@
+---
+- name: Ensure destination directory exists
+  ansible.builtin.file:
+    path: "{{ osci_repo_dest | default('/opt/osci-ops-lab') }}"
+    state: directory
+    owner: "{{ ansible_user | default('osciadmin') }}"
+    group: "{{ ansible_user | default('osciadmin') }}"
+    mode: "0755"
+
+- name: Note how to sync and start the demo (no secrets pushed via Ansible defaults)
+  ansible.builtin.debug:
+    msg: >-
+      VM baseline, firewall, Docker, and Checkmk Local Check configured.
+      Clone or rsync the repo to {{ osci_repo_dest | default('/opt/osci-ops-lab') }}
+      and run ./scripts/start.sh (dashboard stays bound to 127.0.0.1:8080 for SSH tunneling).

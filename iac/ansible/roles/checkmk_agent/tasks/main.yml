@@ -1,0 +1,16 @@
+---
+- name: Ensure Checkmk agent local check directory exists
+  ansible.builtin.file:
+    path: /usr/lib/check_mk_agent/local
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy OSCI Intermediary Checkmk Local Check script
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../../monitoring/checkmk/local/osci_intermediary.py"
+    dest: /usr/lib/check_mk_agent/local/osci_intermediary.py
+    owner: root
+    group: root
+    mode: "0755"

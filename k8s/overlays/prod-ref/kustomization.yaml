@@ -1,0 +1,42 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target:
+      kind: ConfigMap
+      name: osci-config
+    patch: |
+      - op: replace
+        path: /data/OSCI_SEED_DEMO_MESSAGES
+        value: "false"
+      - op: replace
+        path: /data/OSCI_CERT_WARN_DAYS
+        value: "45"
+      - op: replace
+        path: /data/OSCI_CERT_CRIT_DAYS
+        value: "14"
+  - target:
+      kind: Deployment
+      name: osci-intermediary
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 3
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: 256Mi
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 512Mi
+      - op: add
+        path: /spec/template/spec/affinity
+        value:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: osci-intermediary

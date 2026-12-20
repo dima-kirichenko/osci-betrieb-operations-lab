@@ -1,0 +1,10 @@
+---
+- name: Configure Debian 12 VM for OSCI-Betrieb Operations Lab
+  hosts: all
+  gather_facts: true
+  roles:
+    - baseline
+    - firewall
+    - container_runtime
+    - checkmk_agent
+    - osci_demo

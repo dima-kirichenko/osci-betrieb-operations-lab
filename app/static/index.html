@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSCI-Betrieb Operations Lab</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>OSCI-Betrieb Operations Lab</h1>
+        <p class="subtitle">
+          Synthetischer OSCI-Intermediär (XÖV) &middot; PostgreSQL &middot; Checkmk &middot; GitOps-Referenz
+        </p>
+      </div>
+      <div class="topbar-status">
+        <span id="overall-badge" class="badge badge-ok">LADE…</span>
+        <span id="intermediary-id" class="mono muted">DE-TEST-INTERMEDIAER-LAB-01</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notice-bar">
+      <strong>Hinweis (Demo / Interview):</strong>
+      Fiktive Testdaten, ephemere Demo-Zertifikate, vereinfachte Doppelumschlag-Simulation
+      <em>(keine KoSIT-zertifizierte OSCI-Bibliothek, keine Echtdaten, keine internen Arbeitgeberdetails)</em>.
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Postfach (ACCEPTED)</span>
+        <span id="kpi-accepted" class="kpi-value">0</span>
+        <span class="kpi-hint">Warn ≥ 5 / Crit ≥ 10</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Quittiert (ACK)</span>
+        <span id="kpi-acked" class="kpi-value">0</span>
+        <span class="kpi-hint">Ende-zu-Ende geprüft</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Abgelehnt (REJECTED)</span>
+        <span id="kpi-rejected" class="kpi-value">0</span>
+        <span class="kpi-hint">z. B. Signaturfehler</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">PG Cache Hit Ratio</span>
+        <span id="kpi-pg-cache" class="kpi-value">–</span>
+        <span id="kpi-pg-meta" class="kpi-hint">pg_stat_database</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Audit Hash-Kette</span>
+        <span id="kpi-audit" class="kpi-value">–</span>
+        <span id="kpi-audit-meta" class="kpi-hint">SHA-256 Integrität</span>
+      </div>
+    </section>
+
+    <!-- Architecture Flow Diagram -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Nachrichtenfluss: Prinzip des doppelten Umschlags (4-Ecken-Modell)</h2>
+        <span class="tag">OSCI-Transport 1.2 konzeptionell</span>
+      </div>
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="flow-title">1. Sender (Client)</div>
+          <div class="flow-sub mono">DE-TEST-ABSENDER-001</div>
+          <p>Verschlüsselt XÖV-Nutzlast (AES-256-GCM + RSA-OAEP) für den Empfänger &amp; signiert äußeren Umschlag.</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→<br><small>AcceptDelivery</small></div>
+        <div class="flow-node flow-node-mid">
+          <div class="flow-title">2. OSCI-Intermediär</div>
+          <div class="flow-sub mono">blind für Inhaltsdaten</div>
+          <p>Prüft Transportsignatur, DVDV-Routing &amp; legt Quittung an. Speichert verschlüsseltes Paket in PostgreSQL.</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→<br><small>FetchDelivery</small></div>
+        <div class="flow-node">
+          <div class="flow-title">3. Empfänger (Postfach)</div>
+          <div class="flow-sub mono">postfach-dsrv-demo-01</div>
+          <p>Holt Nachricht asynchron ab, entschlüsselt mit eigenem Private Key, prüft Autorensignatur &amp; sendet ACK.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Controls -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Live-Demo-Aktionen &amp; Störungs-Simulation</h2>
+        <span class="tag">Fehleranalyse &amp; -behebung</span>
+      </div>
+      <div class="controls-grid">
+        <div class="control-group">
+          <h3>Normalbetrieb</h3>
+          <div class="btn-row">
+            <button id="btn-send" class="btn btn-primary" type="button">XÖV-Testnachricht senden</button>
+            <button id="btn-fetch" class="btn btn-secondary" type="button">Abholen &amp; Entschlüsseln (Empfänger)</button>
+            <button id="btn-verify-audit" class="btn btn-secondary" type="button">Audit-Kette prüfen</button>
+            <button id="btn-refresh" class="btn btn-ghost" type="button">Aktualisieren</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <h3>Störungs-Simulation (Troubleshooting)</h3>
+          <div class="btn-row">
+            <button id="btn-send-invalid" class="btn btn-warn" type="button">Signaturfehler senden</button>
+            <button id="btn-fault-backlog" class="btn btn-warn" type="button">Postfach-Stau (+6)</button>
+            <button id="btn-fault-cert-warn" class="btn btn-warn" type="button">Zertifikat 20d (WARN)</button>
+            <button id="btn-fault-cert-crit" class="btn btn-danger" type="button">Zertifikat 3d (CRIT)</button>
+            <button id="btn-fault-ready" class="btn btn-danger" type="button">/readyz → 503</button>
+            <button id="btn-fault-reset" class="btn btn-ok" type="button">Störungen zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+      <pre id="action-output" class="output-box" aria-live="polite">Bereit. Klicken Sie eine Demo-Aktion an, um SOAP/XML-Quittung, Entschlüsselung oder Checkmk-Alarmierung live zu sehen.</pre>
+    </section>
+
+    <!-- Checkmk + Certs -->
+    <section class="two-col">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Checkmk Local Check Ausgabe</h2>
+          <a class="link-mono" href="/api/checkmk" target="_blank" rel="noopener">/api/checkmk</a>
+        </div>
+        <p class="muted small">
+          Format gemäß offizieller Checkmk-Spezifikation: <code>STATE "SERVICE NAME" METRICS TEXT</code>
+        </p>
+        <div id="checkmk-list" class="checkmk-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Zertifikate &amp; DVDV-Verzeichnis (Demo)</h2>
+          <a class="link-mono" href="/metrics" target="_blank" rel="noopener">/metrics</a>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Rolle</th><th>Common Name</th><th>Restlaufzeit</th><th>Status</th></tr>
+          </thead>
+          <tbody id="cert-tbody"></tbody>
+        </table>
+        <h3 class="subhead">DVDV-ähnliche Dienstzuordnung</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Service Key</th><th>Postfach</th><th>Standard</th></tr>
+          </thead>
+          <tbody id="dvdv-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Messages Table -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Postfach-Nachrichten (PostgreSQL)</h2>
+        <span class="muted small">Klick auf eine Nachricht zeigt äußeres SOAP/XML + verschlüsselten Ciphertext (kein Klartext!)</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Message ID</th>
+              <th>Status</th>
+              <th>Postfach</th>
+              <th>XÖV-Standard</th>
+              <th>Größe</th>
+              <th>Inner SHA-256</th>
+              <th>Eingang</th>
+            </tr>
+          </thead>
+          <tbody id="messages-tbody"></tbody>
+        </table>
+      </div>
+      <pre id="message-detail-box" class="output-box hidden"></pre>
+    </section>
+
+    <!-- Audit Log -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Audit-Log (SHA-256 Hash-verkettet, append-only)</h2>
+        <span class="muted small">PostgreSQL Advisory Lock gegen parallele Kettenbrüche</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Zeit</th>
+              <th>Event</th>
+              <th>Akteur</th>
+              <th>Ergebnis</th>
+              <th>Detail</th>
+              <th>Entry Hash</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    OSCI-Betrieb Operations Lab &middot; Lokale Interview-Demo (Python/FastAPI, PostgreSQL 16, Checkmk, OpenTofu, Ansible, K8s/Argo CD)
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
