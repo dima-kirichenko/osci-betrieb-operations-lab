@@ -91,4 +91,3 @@ data:
         ('cert_expiry_override_days', ''),
         ('readiness_degraded', 'false')
     ON CONFLICT (flag_name) DO NOTHING;
-

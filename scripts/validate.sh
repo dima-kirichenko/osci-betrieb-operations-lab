@@ -22,6 +22,9 @@ else
   echo "    SKIP (kubectl not found)"
 fi
 
+echo "==> 3b. K8s DB init ConfigMap sync check"
+./scripts/sync-k8s-db-init.sh --check
+
 echo "==> 4. OpenTofu credential-free validation"
 if command -v tofu >/dev/null 2>&1; then
   ./scripts/tofu-dryrun.sh
