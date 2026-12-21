@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://example.invalid/replace-with-your-repo/osci-ops-lab.git
+    repoURL: https://github.com/dima-kirichenko/osci-betrieb-operations-lab.git
     targetRevision: main
     path: k8s/overlays/dev
   destination:
