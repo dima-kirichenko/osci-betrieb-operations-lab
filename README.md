@@ -77,12 +77,12 @@ flowchart LR
 
 ### Primary / Official Sources & Explicit Assumptions
 
-- **OSCI-Transport 1.2 & XÖV**: Coordinated by **KoSIT** (Koordinierungsstelle für IT-Standards) on behalf of IT-Planungsrat (`xoev.de/osci`, XRepository). Uses the *Prinzip des doppelten Umschlags* (inner end-to-end envelope + outer transport envelope), asynchronous mailboxes (*Postfächer*), and operations such as `AcceptDelivery`, `FetchDelivery`, and `ProcessDelivery`.
+- **OSCI-Transport 1.2 & XÖV**: Coordinated by **KoSIT** (Koordinierungsstelle für IT-Standards) on behalf of IT-Planungsrat (`xoev.de/osci`, XRepository). Uses the *Prinzip des doppelten Umschlags* (inner end-to-end envelope + outer transport envelope) and asynchronous mailboxes (*Postfächer*). Real OSCI message types include e.g. `StoreDelivery`, `MediateDelivery`, and `FetchDelivery`; this demo simplifies the flow and uses its own demo labels `AcceptDelivery` / `ProcessDelivery` and the demo-internal error code `OSCI-ERR-4012`, which are **not** KoSIT operation names or error codes.
 - **DVDV**: *Deutsches Verwaltungsdiensteverzeichnis* (operated by ITZBund for IT-Planungsrat) resolves authority keys and service descriptions to endpoints and certificates.
 - **DSRV (public info)**: Datenstelle der Rentenversicherung, Berner Straße 1, 97084 Würzburg (`dsrv.info`) — central data acceptance/distribution hub for German statutory pension insurance.
 - **Checkmk**: Official Local Check format `STATE "SERVICE NAME" METRICS TEXT` (`docs.checkmk.com`), `mk_postgres.py` (`postgres_stat_database`), and Kubernetes Cluster Collector + Special Agent.
 - **Argo CD**: Official App-of-Apps health check Lua customization (`argo-cd.readthedocs.io`).
-- **OpenTofu `bpg/proxmox`**: Native `initialization` block cloud-init + `proxmox_virtual_environment_download_file` (`content_type = "import"`).
+- **OpenTofu `bpg/proxmox`**: Native `initialization` block cloud-init + `proxmox_download_file` (`content_type = "import"`).
 
 **Explicit Assumptions (not verified employer facts):**
 1. The target VM OS in `iac/tofu` and `iac/ansible` assumes **Debian 12 (Bookworm)**; adapt package names if you use Ubuntu 24.04 or RHEL/Rocky.
@@ -228,7 +228,7 @@ OSCI_RUN_LIVE_TESTS=1 pytest tests/test_live_integration.py
 | Area | This Demo | Real Production OSCI-Intermediär |
 | --- | --- | --- |
 | **Protocol / Crypto** | Simplified SOAP/XML + JSON double-envelope (`AES-256-GCM`, `RSA-OAEP`, `RSA-PSS`) | KoSIT-certified OSCI-Transport 1.2 / 2.0 library, XML-Enc, XML-DSig, qualified/advanced signatures |
-| **PKI & Keys** | Ephemeral self-signed CA on disk (`runtime/pki/`, mode `0600`) | Central PKI / HSM / smartcard integration, CRL/OCSP checks, automated renewal |
+| **PKI & Keys** | Ephemeral self-signed CA on disk (`runtime/pki/`, mode `0600`); sender, intermediary, and receiver roles are simulated in one process, so key separation is **not** enforced — the intermediary logic stores ciphertext only, but the receiver key exists in the same runtime for the demo fetch | Central PKI / HSM / smartcard integration, CRL/OCSP checks, automated renewal |
 | **DVDV** | Local PostgreSQL lookup table with 2 synthetic entries | Live DVDV integration with caching, failover, and signed service descriptions |
 | **Database HA** | Single PostgreSQL 16 container + `pg_dump` script | HA cluster (e.g. Patroni/CNPG), streaming replication, WAL archiving (PITR), tested restores |
 | **Security / Compliance** | Hardened containers, loopback binding, XXE guard, `nftables` | BSI IT-Grundschutz, strict DMZ/zone separation, mTLS, WAF, SIEM, external secret management |

@@ -179,8 +179,10 @@ class DemoPKI:
     def seal_inner_envelope(self, payload: dict[str, Any]) -> dict[str, str]:
         """Encrypt payload end-to-end for the Receiver and sign with Sender key.
 
-        The Intermediär only receives the ciphertext, wrapped DEK, nonce, and
-        author signature — it does NOT hold the Receiver's private key.
+        The intermediary logic only stores the ciphertext, wrapped DEK, nonce,
+        and author signature. Note: in this demo all roles (sender, intermediary,
+        receiver) run in one process with keys in one runtime directory, so key
+        separation is simulated, not enforced as in production.
         """
         plaintext = canonical_json(payload).encode("utf-8")
         dek = AESGCM.generate_key(bit_length=256)
