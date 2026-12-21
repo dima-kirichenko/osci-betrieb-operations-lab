@@ -1,0 +1,13 @@
+# Argo CD is only reached through the local SSH tunnel / port-forward, where SSH
+# terminates the transport. Serving plain HTTP behind kubectl port-forward avoids
+# a browser certificate interstitial for the self-signed Argo CD certificate.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-cmd-params-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  server.insecure: "true"

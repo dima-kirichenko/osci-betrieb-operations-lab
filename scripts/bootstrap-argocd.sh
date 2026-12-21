@@ -55,6 +55,10 @@ echo "==> Ensuring argocd namespace exists..."
 echo "==> Installing/updating Argo CD (server-side apply)..."
 "${KUBECTL_CMD[@]}" apply --server-side --force-conflicts -f "${manifest}" >/dev/null
 
+echo "==> Applying Argo CD command parameters (HTTP behind local port-forward)..."
+"${KUBECTL_CMD[@]}" apply -f "${REPO_ROOT}/gitops/argocd/argocd-cmd-params-cm.yaml"
+"${KUBECTL_CMD[@]}" -n argocd rollout restart deployment/argocd-server >/dev/null
+
 echo "==> Waiting for Argo CD rollouts..."
 "${KUBECTL_CMD[@]}" -n argocd rollout status deployment/argocd-server --timeout=180s
 "${KUBECTL_CMD[@]}" -n argocd rollout status deployment/argocd-repo-server --timeout=180s
