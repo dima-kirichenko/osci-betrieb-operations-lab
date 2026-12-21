@@ -3,8 +3,16 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-ARGOCD_VERSION="${ARGOCD_VERSION:-v3.6.7}"
+DEFAULT_ARGOCD_VERSION="v3.6.7"
+DEFAULT_ARGOCD_INSTALL_SHA256="d66136c93d0bb5af563e5dc784dfdf1276e13a2e2dbcd559454c84ebebcfbb04"
+ARGOCD_VERSION="${ARGOCD_VERSION:-${DEFAULT_ARGOCD_VERSION}}"
+ARGOCD_INSTALL_SHA256="${ARGOCD_INSTALL_SHA256:-${DEFAULT_ARGOCD_INSTALL_SHA256}}"
 ARGOCD_INSTALL_URL="https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
+
+if [[ "${ARGOCD_VERSION}" != "${DEFAULT_ARGOCD_VERSION}" && "${ARGOCD_INSTALL_SHA256}" == "${DEFAULT_ARGOCD_INSTALL_SHA256}" ]]; then
+  echo "ERROR: set ARGOCD_INSTALL_SHA256 explicitly when overriding ARGOCD_VERSION" >&2
+  exit 2
+fi
 
 if [[ -n "${KUBECTL:-}" ]]; then
   read -r -a KUBECTL_CMD <<< "${KUBECTL}"
@@ -31,6 +39,15 @@ trap 'rm -f "${manifest}"' EXIT
 
 echo "==> Downloading Argo CD ${ARGOCD_VERSION} manifest..."
 curl -fsSL "${ARGOCD_INSTALL_URL}" -o "${manifest}"
+
+echo "==> Verifying manifest checksum..."
+actual_sha256="$(sha256sum "${manifest}" | awk '{print $1}')"
+if [[ "${actual_sha256}" != "${ARGOCD_INSTALL_SHA256}" ]]; then
+  echo "ERROR: Argo CD ${ARGOCD_VERSION} manifest checksum mismatch" >&2
+  echo "  expected: ${ARGOCD_INSTALL_SHA256}" >&2
+  echo "  actual:   ${actual_sha256}" >&2
+  exit 1
+fi
 
 echo "==> Ensuring argocd namespace exists..."
 "${KUBECTL_CMD[@]}" create namespace argocd --dry-run=client -o yaml | "${KUBECTL_CMD[@]}" apply -f - >/dev/null
