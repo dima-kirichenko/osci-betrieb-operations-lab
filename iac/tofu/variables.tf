@@ -10,22 +10,40 @@ variable "vm_id" {
   default     = 210
 }
 
+variable "template_vm_id" {
+  description = "Proxmox VM ID of the Debian 13 cloud-init template to clone (debian13-cloud)."
+  type        = number
+  default     = 9000
+}
+
 variable "vm_name" {
   description = "Hostname of the provisioned OSCI lab VM."
   type        = string
   default     = "osci-lab-01"
 }
 
+variable "k3s_vm_id" {
+  description = "Numeric VM ID for the optional k3s/Argo CD bonus VM."
+  type        = number
+  default     = 211
+}
+
+variable "k3s_vm_name" {
+  description = "Hostname of the optional k3s/Argo CD bonus VM."
+  type        = string
+  default     = "osci-lab-k3s"
+}
+
+variable "k3s_ipv4_address" {
+  description = "Static IPv4 CIDR for the k3s VM."
+  type        = string
+  default     = "192.168.178.30/24"
+}
+
 variable "datastore_vm" {
   description = "Proxmox storage pool for VM disks."
   type        = string
   default     = "local-lvm"
-}
-
-variable "datastore_import" {
-  description = "Proxmox storage pool for downloaded cloud images (content type: import)."
-  type        = string
-  default     = "local"
 }
 
 variable "network_bridge" {
@@ -59,13 +77,19 @@ variable "vm_user" {
 }
 
 variable "ssh_public_key" {
-  description = "SSH public key injected via cloud-init (supply via TF_VAR_ssh_public_key)."
+  description = "Single SSH public key injected via cloud-init (supply via TF_VAR_ssh_public_key)."
   type        = string
   default     = ""
 }
 
+variable "ssh_public_keys" {
+  description = "List of SSH public keys injected via cloud-init (preferred over ssh_public_key)."
+  type        = list(string)
+  default     = []
+}
+
 variable "ipv4_address" {
-  description = "Static IPv4 CIDR (e.g. 192.168.1.50/24) or 'dhcp'."
+  description = "Static IPv4 CIDR (e.g. 192.168.178.29/24) or 'dhcp'."
   type        = string
   default     = "dhcp"
 }
@@ -76,8 +100,8 @@ variable "ipv4_gateway" {
   default     = ""
 }
 
-variable "cloud_image_url" {
-  description = "Official Debian 12 generic cloud image URL (no Packer template needed)."
-  type        = string
-  default     = "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2"
+variable "dns_servers" {
+  description = "DNS servers configured via cloud-init."
+  type        = list(string)
+  default     = ["192.168.178.1"]
 }

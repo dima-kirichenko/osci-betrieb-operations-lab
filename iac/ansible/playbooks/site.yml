@@ -1,5 +1,5 @@
 ---
-- name: Configure Debian 12 VM for OSCI-Betrieb Operations Lab
+- name: Configure Debian 13 VM for OSCI-Betrieb Operations Lab
   hosts: all
   gather_facts: true
   roles:

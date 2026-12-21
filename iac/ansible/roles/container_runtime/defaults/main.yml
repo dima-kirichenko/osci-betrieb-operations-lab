@@ -1,0 +1,5 @@
+---
+# Optional Docker daemon DNS servers. Empty means leave daemon.json untouched.
+# Set to the LAN resolver when the host uses systemd-resolved's 127.0.0.53 stub,
+# because containers cannot reach that loopback address.
+docker_dns_servers: []

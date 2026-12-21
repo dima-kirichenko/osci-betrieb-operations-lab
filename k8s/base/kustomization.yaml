@@ -4,6 +4,7 @@ namespace: osci-lab
 resources:
   - namespace.yaml
   - configmap.yaml
+  - db-init-configmap.yaml
   - secret-example.yaml
   - postgres-statefulset.yaml
   - osci-deployment.yaml
